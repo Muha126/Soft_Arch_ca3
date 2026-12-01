@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; font-size: 15px; color: #222; background: white; }
+.container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+h1 { font-size: 28px; margin: 0 0 10px; }
+h2 { font-size: 21px; margin: 28px 0 18px; }
+h3 { font-size: 17px; margin: 20px 0 12px; }
+header { border-bottom: 1px solid #ccc; margin-bottom: 24px; padding-bottom: 8px; }
+p { line-height: 1.5; }
+.panel { margin-bottom: 18px; }
+.search-row { display: flex; align-items: end; gap: 12px; }
+.date-field { width: 220px; }
+label { display: block; margin-bottom: 6px; }
+input, select, button { font: inherit; border: 1px solid #aaa; border-radius: 3px; padding: 8px 10px; min-height: 38px; }
+input, select { width: 100%; background: white; color: #222; }
+button { background: #1769aa; color: white; border-color: #1769aa; cursor: pointer; }
+button:hover { background: #12558a; }
+button:disabled { opacity: .6; cursor: wait; }
+button.secondary { background: white; color: #1769aa; }
+:focus-visible { outline: 2px solid #1769aa; outline-offset: 2px; }
+.hint, footer { font-size: 13px; color: #555; }
+.hint { margin: 8px 0; }
+.error { color: #a12020; margin-top: 12px; }
+.error p { margin: 0 0 10px; }
+.notice { margin: 20px 0; }
+.filters { display: flex; gap: 16px; }
+.filters > div { width: 260px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 18px 0; }
+.chart { max-width: 500px; margin: 18px 0 24px; }
+summary { cursor: pointer; color: #1769aa; }
+.chart-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.chart-row > span { width: 65px; }
+.chart-row > strong { min-width: 25px; text-align: right; }
+.bar-track { background: #eee; height: 16px; flex: 1; }
+.bar { height: 100%; background: #6094bd; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; font-size: 14px; }
+th, td { padding: 10px; border: 1px solid #ccc; }
+th { background: #eee; }
+td:first-child { min-width: 190px; }
+td:not(:first-child) { white-space: nowrap; }
+a { color: #1769aa; }
+footer { border-top: 1px solid #ccc; margin-top: 28px; }
+.startup { margin: 30px; }
+#blazor-error-ui { display: none; position: fixed; bottom: 0; width: 100%; padding: 15px; background: #fff0ef; border-top: 1px solid #a12020; }
+
+@media (max-width: 600px) {
+    .container { margin-top: 20px; padding: 0 15px; }
+    .search-row, .filters { flex-direction: column; align-items: stretch; }
+    .date-field, .filters > div { width: 100%; }
+}

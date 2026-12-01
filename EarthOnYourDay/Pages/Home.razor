@@ -1,0 +1,225 @@
+@page "/"
+@inject EarthquakeService EarthquakeService
+
+<PageTitle>Earth on Your Day</PageTitle>
+
+<main class="container">
+    <header>
+        <h1>Earth on Your Day</h1>
+        <p>Find earthquakes on your birthday or another date. Magnitude 4.0+.</p>
+    </header>
+
+    <section class="panel" aria-label="Search earthquakes">
+        <form @onsubmit="Search" @onsubmit:preventDefault novalidate>
+            <div class="search-row">
+                <div class="date-field">
+                    <label for="date">Date</label>
+                    <input id="date" type="date" @bind="selectedDate" min="1990-01-01" max="@LastDate" disabled="@loading" aria-describedby="date-help" />
+                </div>
+                <button type="submit" disabled="@loading">@(loading ? "Searching..." : "Search")</button>
+            </div>
+            <p id="date-help" class="hint">1990 to yesterday. Times in UTC.</p>
+        </form>
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="error" role="alert">
+                <p>@error</p>
+                @if (canRetry)
+                {
+                    <button class="secondary" @onclick="Search">Try again</button>
+                }
+            </div>
+        }
+    </section>
+
+    @if (loading)
+    {
+        <p class="notice" role="status">Loading...</p>
+    }
+    else if (searched)
+    {
+        var results = GetResults();
+        <section class="results" aria-labelledby="results-heading">
+            <h2 id="results-heading">@searchedDate.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)</h2>
+
+            @if (earthquakes.Count == 200)
+            {
+                <p class="notice">The 200-result limit was reached. This may be a partial list. Statistics describe the loaded results only.</p>
+            }
+
+            @if (earthquakes.Count == 0)
+            {
+                <p class="notice" role="status">No earthquakes of magnitude 4.0 or above were found for this day. Try another date.</p>
+            }
+            else
+            {
+                <div class="filters panel">
+                    <div>
+                        <label for="location">Location</label>
+                        <input id="location" type="search" placeholder="e.g. Japan" @bind="locationFilter" @bind:event="oninput" />
+                    </div>
+                    <div>
+                        <label for="sort">Sort results</label>
+                        <select id="sort" @bind="sortBy">
+                            <option value="magnitude">Strongest first</option>
+                            <option value="depth">Deepest first</option>
+                            <option value="time">Earliest first</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p class="hint" role="status">Showing @results.Count of @earthquakes.Count results.</p>
+
+                @if (results.Count == 0)
+                {
+                    <p class="notice">No locations match your search. Clear the location filter to see all results.</p>
+                }
+                else
+                {
+                    <p class="stats">
+                        <span>Events: <strong data-testid="event-count">@results.Count</strong></span>
+                        <span>Strongest: <strong data-testid="max-magnitude">@Number(results.Max(e => e.Magnitude))</strong></span>
+                        <span>Deepest: <strong data-testid="max-depth">@Number(results.Max(e => e.Depth))</strong> km</span>
+                    </p>
+
+                    <details class="chart">
+                        <summary>Magnitude chart</summary>
+                        @for (var i = 4; i <= 6; i++)
+                        {
+                            var lower = i;
+                            var count = results.Count(e => e.Magnitude >= lower && (lower == 6 || e.Magnitude < lower + 1));
+                            var width = (100.0 * count / results.Count).ToString("0.##", CultureInfo.InvariantCulture);
+                            var label = lower == 6 ? "6.0+" : $"{lower}.0–{lower}.9";
+                            <div class="chart-row" data-testid="chart-row">
+                                <span>@label</span>
+                                <div class="bar-track"><div class="bar" style="width: @(width)%"></div></div>
+                                <strong>@count</strong>
+                            </div>
+                        }
+                    </details>
+
+                    <section class="panel table-panel" aria-labelledby="table-heading">
+                        <h3 id="table-heading">Recorded earthquakes</h3>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr><th scope="col">Location</th><th scope="col">Magnitude</th><th scope="col">Depth km</th><th scope="col">Time UTC</th><th scope="col">Source</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var quake in results)
+                                    {
+                                        <tr>
+                                            <td>@quake.Place</td>
+                                            <td><span class="magnitude">@Number(quake.Magnitude)</span></td>
+                                            <td>@Number(quake.Depth)</td>
+                                            <td>@(quake.Time?.UtcDateTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture) ?? "N/A")</td>
+                                            <td>
+                                                @if (IsUsgsUrl(quake.Url))
+                                                {
+                                                    <a href="@quake.Url" target="_blank" rel="noopener noreferrer" aria-label="USGS details for @quake.Place">View</a>
+                                                }
+                                                else
+                                                {
+                                                    <span>N/A</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                }
+            }
+        </section>
+    }
+    <footer>
+        <p>Source: <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS</a>. Historical records may be incomplete.</p>
+    </footer>
+</main>
+
+@code {
+    private DateTime? selectedDate = new DateTime(2004, 12, 26);
+    private DateTime searchedDate;
+    private List<Earthquake> earthquakes = new();
+    private string locationFilter = "";
+    private string sortBy = "magnitude";
+    private string error = "";
+    private bool loading;
+    private bool searched;
+    private bool canRetry;
+    private string LastDate => DateTime.UtcNow.Date.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private async Task Search()
+    {
+        error = "";
+        canRetry = false;
+        searched = false;
+        earthquakes.Clear();
+
+        if (!selectedDate.HasValue || selectedDate.Value.Date < new DateTime(1990, 1, 1)
+            || selectedDate.Value.Date >= DateTime.UtcNow.Date)
+        {
+            error = "Choose a date between 1 January 1990 and yesterday.";
+            return;
+        }
+
+        loading = true;
+        locationFilter = "";
+        sortBy = "magnitude";
+        searchedDate = selectedDate.Value.Date;
+
+        try
+        {
+            earthquakes = await EarthquakeService.GetEarthquakes(searchedDate);
+            searched = true;
+        }
+        catch (HttpRequestException)
+        {
+            error = "We could not load data from USGS. Check your connection and try again.";
+            canRetry = true;
+        }
+        catch (TaskCanceledException)
+        {
+            error = "USGS took too long to respond. Please try again.";
+            canRetry = true;
+        }
+        catch (JsonException)
+        {
+            error = "USGS returned data we could not read. Please try again.";
+            canRetry = true;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private List<Earthquake> GetResults()
+    {
+        var results = earthquakes.Where(e => e.Place.Contains(locationFilter.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        if (sortBy == "depth")
+        {
+            return results.OrderByDescending(e => e.Depth).ToList();
+        }
+
+        if (sortBy == "time")
+        {
+            return results.OrderBy(e => e.Time ?? DateTimeOffset.MaxValue).ToList();
+        }
+
+        return results.OrderByDescending(e => e.Magnitude).ToList();
+    }
+
+    private static string Number(double? value)
+    {
+        return value?.ToString("0.0", CultureInfo.InvariantCulture) ?? "N/A";
+    }
+
+    private static bool IsUsgsUrl(string? url)
+    {
+        return Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            && uri.Scheme == "https" && uri.Host == "earthquake.usgs.gov";
+    }
+}

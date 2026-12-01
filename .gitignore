@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+.tools/
+.work/
+.vs/
+TestResults/
+**/TestResults/
+publish/
+*.user
+*.suo
+*.trx
+node_modules/
+test-results/
+playwright-report/
+.pnpm-store/
+
