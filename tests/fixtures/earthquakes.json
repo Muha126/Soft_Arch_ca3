@@ -1,0 +1,35 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "test-1",
+      "properties": {
+        "mag": 6.2,
+        "place": "Near the coast of Japan",
+        "time": 1104019200000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test-1"
+      },
+      "geometry": { "coordinates": [140.0, 36.0, 25.0] }
+    },
+    {
+      "id": "test-2",
+      "properties": {
+        "mag": 4.5,
+        "place": "Southern Alaska",
+        "time": 1104022800000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test-2"
+      },
+      "geometry": { "coordinates": [-150.0, 61.0, 180.0] }
+    },
+    {
+      "id": "test-3",
+      "properties": {
+        "mag": 5.3,
+        "place": "South of Japan",
+        "time": 1104026400000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test-3"
+      },
+      "geometry": { "coordinates": [138.0, 31.0, 60.0] }
+    }
+  ]
+}

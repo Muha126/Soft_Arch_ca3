@@ -1,0 +1,11 @@
+{
+  "name": "earth-on-your-day",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  },
+  "packageManager": "pnpm@11.25.0"
+}
